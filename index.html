@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale-1.0">
+    <title>SULINGJAR 2025 - SMP Diponegoro Sampang</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        h1 {
+            font-size: clamp(1.5rem, 4vw, 1.875rem);
+        }
+        .header-title {
+             font-size: clamp(1.25rem, 5vw, 1.5rem);
+        }
+        .modal-wrapper {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            transition: opacity 0.3s ease-in-out;
+            opacity: 1;
+        }
+        .modal-hidden {
+            display: none;
+            opacity: 0;
+        }
+        .modal-content {
+            background-color: white;
+            padding: 2rem;
+            border-radius: 1rem;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transform: translateY(0);
+            transition: transform 0.3s ease-in-out;
+        }
+        .modal-hidden .modal-content {
+            transform: translateY(-20px);
+        }
+        /* Style untuk logo default */
+        .default-logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 96px; /* 24 Tailwind units */
+            height: 96px; /* 24 Tailwind units */
+            background-color: #3B82F6; /* blue-500 */
+            color: white;
+            font-weight: bold;
+            font-size: 2.25rem; /* text-4xl */
+            border-radius: 9999px; /* rounded-full */
+        }
+        /* Style untuk logo di header */
+        .header-logo {
+            width: 64px; /* 16 Tailwind units */
+            height: 64px; /* 16 Tailwind units */
+        }
+        .header-logo.default-logo {
+            font-size: 1.5rem; /* text-2xl */
+        }
+    </style>
+</head>
+<body class="bg-gray-100">
+
+    <!-- Container Utama -->
+    <div id="app" class="flex items-center justify-center min-h-screen p-4">
+
+        <!-- Halaman Login -->
+        <div id="login-page" class="w-full max-w-md">
+            <div class="bg-white shadow-lg rounded-xl p-8">
+                <div class="flex flex-col items-center mb-6">
+                    <!-- Logo untuk halaman login -->
+                    <div id="login-logo-container" class="w-24 h-24 mb-4 flex items-center justify-center">
+                        <img id="login-logo-img" class="w-24 h-24 object-contain rounded-full hidden" alt="Logo SMP Diponegoro Sampang">
+                        <div id="login-default-logo" class="default-logo">SDS</div>
+                    </div>
+                    <h1 class="font-bold text-gray-800 text-center">SULINGJAR 2025</h1>
+                    <p class="text-gray-500">SMP Diponegoro Sampang</p>
+                </div>
+                <form id="login-form">
+                    <div class="mb-4">
+                        <label for="nama" class="block text-sm font-medium text-gray-700 mb-1">Nama Lengkap</label>
+                        <select id="nama" name="nama" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 bg-white text-black" required>
+                           <!-- Opsi nama akan diisi oleh JavaScript -->
+                        </select>
+                    </div>
+                    <div class="mb-6">
+                        <label for="nik" class="block text-sm font-medium text-gray-700 mb-1">NIK</label>
+                        <input type="text" id="nik" name="nik" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500" placeholder="Masukkan NIK" required>
+                    </div>
+                    <button type="submit" id="login-button" class="w-full bg-blue-600 text-white font-bold py-2 px-4 rounded-lg hover:bg-blue-700 transition duration-300">
+                        Masuk
+                    </button>
+                    <p id="error-message" class="text-red-500 text-sm mt-4 text-center hidden">Nama atau NIK salah. Silakan coba lagi.</p>
+                    <p id="loading-message" class="text-gray-500 text-sm mt-4 text-center hidden">Memuat data guru...</p>
+                </form>
+            </div>
+        </div>
+
+        <!-- Halaman Dashboard -->
+        <div id="dashboard-page" class="w-full max-w-4xl hidden">
+            <div class="bg-white shadow-lg rounded-xl p-8">
+                <!-- Header Dashboard -->
+                <header class="flex flex-col sm:flex-row justify-between items-start sm:items-center pb-6 border-b mb-6">
+                    <div class="flex items-center">
+                        <!-- Logo untuk dashboard -->
+                        <div id="dashboard-logo-container" class="w-16 h-16 mr-4 flex items-center justify-center">
+                            <img id="dashboard-logo-img" class="w-16 h-16 object-contain rounded-full hidden" alt="Logo SMP Diponegoro Sampang">
+                            <div id="dashboard-default-logo" class="default-logo header-logo">SDS</div>
+                        </div>
+                        <div>
+                            <h1 class="header-title font-bold text-gray-800">Dashboard Sulingjar 2025</h1>
+                            <p class="text-gray-500">SMP Diponegoro Sampang</p>
+                        </div>
+                    </div>
+                    <div class="mt-4 sm:mt-0 text-right">
+                        <div id="clock" class="text-base sm:text-lg font-semibold text-gray-700"></div>
+                        <p class="text-xs sm:text-sm text-gray-500">Waktu Indonesia Barat</p>
+                    </div>
+                </header>
+
+                <!-- Info Pengguna & Tombol Logout -->
+                <div class="flex justify-between items-center mb-6">
+                     <p class="text-base sm:text-lg text-gray-600">Selamat Datang, <span id="user-name" class="font-bold"></span></p>
+                     <button id="logout-button" class="bg-red-500 text-white font-semibold py-2 px-4 rounded-lg hover:bg-red-600 transition duration-300 text-sm">
+                        Keluar
+                    </button>
+                </div>
+                
+                <!-- Pesan Notifikasi (untuk konfirmasi) -->
+                <div id="notification-message" class="bg-blue-100 border border-blue-400 text-blue-700 px-4 py-3 rounded-lg relative mb-4 hidden" role="alert">
+                    <span class="block sm:inline" id="notification-text"></span>
+                </div>
+
+                <!-- Kontrol Admin (Hanya muncul untuk admin) -->
+                <div id="admin-controls" class="hidden mb-6 p-4 bg-gray-50 rounded-lg border">
+                    <h3 class="font-bold text-lg mb-2">Panel Administrator</h3>
+                    <p class="text-sm text-gray-600 mb-4">Anda login sebagai administrator. Anda dapat mengelola peserta, mengunggah kartu login, dan mengubah logo sekolah.</p>
+                    <div class="flex flex-col sm:flex-row gap-4">
+                         <button id="add-user-button" class="bg-blue-600 text-white font-semibold py-2 px-4 rounded-lg hover:bg-blue-700 transition duration-300">
+                            Tambah Peserta
+                        </button>
+                        <button id="upload-button" class="bg-green-500 text-white font-semibold py-2 px-4 rounded-lg hover:bg-green-600 transition duration-300">
+                            Unggah Kartu Login
+                        </button>
+                        <input type="file" id="file-upload" class="hidden" accept=".pdf,.png,.jpg,.jpeg">
+                        <button id="upload-logo-btn" class="bg-purple-500 text-white font-semibold py-2 px-4 rounded-lg hover:bg-purple-600 transition duration-300">
+                            Unggah Logo
+                        </button>
+                        <input type="file" id="logo-upload-input" class="hidden" accept="image/*">
+                    </div>
+                </div>
+
+                <!-- Tabel Data Peserta -->
+                <div class="overflow-x-auto">
+                    <table class="min-w-full bg-white border border-gray-200">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="py-3 px-6 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">NIK</th>
+                                <th class="py-3 px-6 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nama</th>
+                                <th class="py-3 px-6 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Kartu Login</th>
+                                <th id="action-header" class="py-3 px-6 text-center text-xs font-medium text-gray-500 uppercase tracking-wider hidden">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="user-table-body" class="divide-y divide-gray-200">
+                            <!-- Data akan diisi oleh JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Tombol Mengerjakan Sulingjar -->
+                <div class="mt-6 flex justify-center">
+                    <a href="https://surveilingkunganbelajar.kemdikbud.go.id/login" target="_blank" class="bg-blue-600 text-white font-bold py-3 px-6 rounded-lg hover:bg-blue-700 transition duration-300 text-lg w-full text-center sm:w-auto">
+                        Mengerjakan SULINGJAR 2025
+                    </a>
+                </div>
+
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal Tambah/Edit Pengguna -->
+    <div id="user-modal-wrapper" class="modal-wrapper modal-hidden">
+        <div class="modal-content">
+            <h4 id="modal-title" class="font-bold text-gray-800 text-xl mb-4">Tambah Peserta Baru</h4>
+            <form id="user-modal-form">
+                <input type="hidden" id="modal-nik-original">
+                <div class="mb-4">
+                    <label for="modal-nik" class="block text-sm font-medium text-gray-700 mb-1">NIK</label>
+                    <input type="text" id="modal-nik" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500" required>
+                </div>
+                <div class="mb-4">
+                    <label for="modal-nama" class="block text-sm font-medium text-gray-700 mb-1">Nama Lengkap</label>
+                    <input type="text" id="modal-nama" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500" required>
+                </div>
+                <!-- Input untuk URL kartu login -->
+                <div class="mb-6">
+                    <label for="modal-kartu-url" class="block text-sm font-medium text-gray-700 mb-1">URL Kartu Login</label>
+                    <input type="url" id="modal-kartu-url" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500" placeholder="Opsional: Masukkan link unduhan">
+                </div>
+                <div class="flex justify-end gap-4">
+                    <button type="button" id="modal-cancel" class="bg-gray-300 text-gray-800 font-semibold py-2 px-4 rounded-lg hover:bg-gray-400">Batal</button>
+                    <button type="submit" id="modal-save" class="bg-blue-600 text-white font-bold py-2 px-4 rounded-lg hover:bg-blue-700 transition duration-300">Simpan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Modal Konfirmasi Hapus -->
+    <div id="confirm-modal-wrapper" class="modal-wrapper modal-hidden">
+        <div class="modal-content text-center">
+            <p class="text-gray-800 text-lg mb-4">Anda yakin ingin menghapus peserta ini?</p>
+            <div class="flex justify-center gap-4">
+                <button id="confirm-cancel" class="bg-gray-300 text-gray-800 font-semibold py-2 px-4 rounded-lg hover:bg-gray-400">Batal</button>
+                <button id="confirm-delete" class="bg-red-500 text-white font-bold py-2 px-4 rounded-lg hover:bg-red-600 transition duration-300">Hapus</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal untuk Unggah Kartu Login (meminta NIK) -->
+    <div id="upload-nik-modal-wrapper" class="modal-wrapper modal-hidden">
+        <div class="modal-content">
+            <h4 class="font-bold text-gray-800 text-xl mb-4">Unggah Kartu Login</h4>
+            <p class="text-sm text-gray-600 mb-4">Masukkan NIK peserta untuk file kartu login ini.</p>
+            <form id="upload-nik-form">
+                <div class="mb-4">
+                    <label for="upload-nik-input" class="block text-sm font-medium text-gray-700 mb-1">NIK</label>
+                    <input type="text" id="upload-nik-input" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500" required>
+                </div>
+                <div class="flex justify-end gap-4">
+                    <button type="button" id="upload-nik-cancel" class="bg-gray-300 text-gray-800 font-semibold py-2 px-4 rounded-lg hover:bg-gray-400">Batal</button>
+                    <button type="submit" id="upload-nik-confirm" class="bg-green-500 text-white font-bold py-2 px-4 rounded-lg hover:bg-green-600 transition duration-300">Unggah</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // --- KONFIGURASI DAN STATE APLIKASI ---
+        /*
+            CATATAN PENTING:
+            Aplikasi ini adalah file HTML tunggal yang berjalan di sisi klien (browser).
+            Karena alasan keamanan dan teknis, aplikasi ini TIDAK BISA terhubung langsung
+            ke sumber data eksternal seperti Google Sheets, database, atau API.
+
+            Data pengguna saat ini disimpan secara statis di dalam array 'users'.
+            Untuk mengunggah kartu login, admin harus mengunggah file yang akan diubah menjadi URL sementara.
+            Untuk mengelola data secara permanen, data pengguna harus diubah secara manual di sini.
+        */
+        let users = [
+            {
+                nama: "Ahmad Mutasir",
+                nik: "3301071006650003",
+                kartuUrl: "https://drive.google.com/file/d/14SA-tuwHyo1rCRfHTZNzUaGwmE6dJQHi/view?usp=drive_link",
+                isAdmin: false
+            },
+            {
+                nama: "Ali Sadikin",
+                nik: "3301170510700001",
+                kartuUrl: "https://drive.google.com/file/d/1j2WeJygEq43DuW9AuYEUSwLyQDvVQHij/view?usp=drive_link",
+                isAdmin: false
+            },
+            {
+                nama: "Arief Kurniawan",
+                nik: "3301171402820002",
+                kartuUrl: "https://drive.google.com/file/d/1TF0mPhqRFov7ZtsUzsmUuqQ3NO24O26A/view?usp=drive_link",
+                isAdmin: false
+            },
+            {
+                nama: "ATIN SEPTIASARI",
+                nik: "3301034109000002",
+                kartuUrl: "https://drive.google.com/file/d/1mZaPO62WLBSzbW0fdOQiWBD8H9T5esev/view?usp=drive_link",
+                isAdmin: false
+            },
+            {
+                nama: "Fadlan Zulianto Rosadi",
+                nik: "3301170507760002",
+                kartuUrl: "https://drive.google.com/file/d/14tglptmVSe3V6eqhVm0lVBo-BKLLxT8D/view?usp=drive_link",
+                isAdmin: false
+            },
+            {
+                nama: "Ina Solikhati",
+                nik: "3301174906770003",
+                kartuUrl: "https://drive.google.com/file/d/14w03REzlsBYLePmTpLZZ0Bl6W098G3ip/view?usp=drive_link",
+                isAdmin: false
+            },
+            {
+                nama: "Isti Kharirotun Nangimah",
+                nik: "3301176106980001",
+                kartuUrl: "https://drive.google.com/file/d/1W9KfK9NnrBXoNXnxvRYRkp_oWNZljBXf/view?usp=drive_link",
+                isAdmin: false
+            },
+            {
+                nama: "Mukhamad Mukhamim",
+                nik: "3302061206690005",
+                kartuUrl: "https://drive.google.com/file/d/1QDXijUlM2I9S0UeSlfWOi4W0RMDLlTsE/view?usp=drive_link",
+                isAdmin: false
+            },
+            {
+                nama: "MUKHLISON",
+                nik: "3301031309680001",
+                kartuUrl: "https://drive.google.com/file/d/1Vffas_Tw9eyZG80S5cM51f_jE4mlwNRS/view?usp=drive_link",
+                isAdmin: false
+            },
+            {
+                nama: "MUSNGIDUL UMAM",
+                nik: "3301173010000001",
+                kartuUrl: "https://drive.google.com/file/d/11D4V7488dMJpWZVcFTCRhL7NvtNdZyW0/view?usp=drive_link",
+                isAdmin: false
+            },
+            {
+                nama: "Nurkhalimah",
+                nik: "3302055805960001",
+                kartuUrl: "https://drive.google.com/file/d/1Vi51Vvme84MCIEPA6Rsmvk9pFnSrKah1/view?usp=drive_link",
+                isAdmin: false
+            },
+            {
+                nama: "Oktina Laili Hidayah",
+                nik: "3301175710870003",
+                kartuUrl: "https://drive.google.com/file/d/15xabNE5gGrIcrLRGKXWcE1WhrwEDaKKW/view?usp=drive_link",
+                isAdmin: false
+            },
+            {
+                nama: "PUTRI LAILATUS SA'ADAH",
+                nik: "3301037004000004",
+                kartuUrl: "https://drive.google.com/file/d/18sO-05g2bdgR7r6pMnWk8fFvU0b-epth/view?usp=drive_link",
+                isAdmin: false
+            },
+            {
+                nama: "Robi Irsa'ni",
+                nik: "3301171008950002",
+                kartuUrl: "https://drive.google.com/file/d/1SWACxS055hHQghN_P0USInQaFxpCm7Qp/view?usp=drive_link",
+                isAdmin: false
+            },
+            {
+                nama: "SELVI WULAN SARI",
+                nik: "3301174211970001",
+                kartuUrl: "https://drive.google.com/file/d/1Dqb2a5NFzKygrsAlBrn4ajPi_Csdldzh/view?usp=drive_link",
+                isAdmin: false
+            },
+            {
+                nama: "Syihabudin",
+                nik: "3301070104730003",
+                kartuUrl: "https://drive.google.com/file/d/17iHxuftvRMEQpvy0T1u8TdyFnPR2NRD8/view?usp=drive_link",
+                isAdmin: false
+            },
+            {
+                nama: "Urip Ambaripto",
+                nik: "3301033112740062",
+                kartuUrl: "https://drive.google.com/file/d/1z0dWtCic-LN5xEFEydRtZPFU8K5btmTZ/view?usp=drive_link",
+                isAdmin: true
+            },
+            {
+                nama: "Warsito",
+                nik: "3301172910630001",
+                kartuUrl: "https://drive.google.com/file/d/1LmT09z6Tl5bWl4XMXjMcGR4Qy1i0rnjH/view?usp=drive_link",
+                isAdmin: false
+            }
+        ];
+
+        let currentUser = null;
+        let clockInterval = null;
+        let fileToUpload = null;
+
+        // --- ELEMEN DOM ---
+        const loginPage = document.getElementById('login-page');
+        const dashboardPage = document.getElementById('dashboard-page');
+        const loginForm = document.getElementById('login-form');
+        const loginButton = document.getElementById('login-button');
+        const namaSelect = document.getElementById('nama');
+        const errorMessage = document.getElementById('error-message');
+        const loadingMessage = document.getElementById('loading-message');
+        const clockElement = document.getElementById('clock');
+        const userNameSpan = document.getElementById('user-name');
+        const userTableBody = document.getElementById('user-table-body');
+        const actionHeader = document.getElementById('action-header');
+        const logoutButton = document.getElementById('logout-button');
+        const adminControls = document.getElementById('admin-controls');
+        const uploadButton = document.getElementById('upload-button');
+        const addUserButton = document.getElementById('add-user-button');
+        const fileUploadInput = document.getElementById('file-upload');
+        const notificationMessage = document.getElementById('notification-message');
+        const notificationText = document.getElementById('notification-text');
+        
+        // Modal elemen
+        const userModalWrapper = document.getElementById('user-modal-wrapper');
+        const userModalForm = document.getElementById('user-modal-form');
+        const modalTitle = document.getElementById('modal-title');
+        const modalNikOriginal = document.getElementById('modal-nik-original');
+        const modalNik = document.getElementById('modal-nik');
+        const modalNama = document.getElementById('modal-nama');
+        const modalKartuUrl = document.getElementById('modal-kartu-url');
+        const modalCancelButton = document.getElementById('modal-cancel');
+        const confirmModalWrapper = document.getElementById('confirm-modal-wrapper');
+        const confirmCancelButton = document.getElementById('confirm-cancel');
+        const confirmDeleteButton = document.getElementById('confirm-delete');
+        const uploadNikModalWrapper = document.getElementById('upload-nik-modal-wrapper');
+        const uploadNikForm = document.getElementById('upload-nik-form');
+        const uploadNikInput = document.getElementById('upload-nik-input');
+        const uploadNikCancelButton = document.getElementById('upload-nik-cancel');
+
+        // Elemen logo baru
+        const loginLogoImg = document.getElementById('login-logo-img');
+        const loginDefaultLogo = document.getElementById('login-default-logo');
+        const dashboardLogoImg = document.getElementById('dashboard-logo-img');
+        const dashboardDefaultLogo = document.getElementById('dashboard-default-logo');
+        const uploadLogoBtn = document.getElementById('upload-logo-btn');
+        const logoUploadInput = document.getElementById('logo-upload-input');
+
+
+        // --- FUNGSI ---
+        function showNotification(message, isError = false) {
+            notificationText.textContent = message;
+            notificationMessage.classList.remove('hidden');
+            if (isError) {
+                notificationMessage.classList.remove('bg-blue-100', 'border-blue-400', 'text-blue-700');
+                notificationMessage.classList.add('bg-red-100', 'border-red-400', 'text-red-700');
+            } else {
+                notificationMessage.classList.remove('bg-red-100', 'border-red-400', 'text-blue-700');
+                notificationMessage.classList.add('bg-blue-100', 'border-blue-400', 'text-blue-700');
+            }
+            setTimeout(() => {
+                notificationMessage.classList.add('hidden');
+            }, 5000);
+        }
+
+        function populateLoginDropdown() {
+            namaSelect.innerHTML = '<option value="" disabled selected>-- Pilih Nama --</option>';
+            users.forEach(user => {
+                const option = document.createElement('option');
+                option.value = user.nama;
+                option.textContent = user.nama;
+                namaSelect.appendChild(option);
+            });
+        }
+
+        function updateClock() {
+            const now = new Date();
+            const options = {
+                weekday: 'long', year: 'numeric', month: 'long', day: 'numeric',
+                hour: '2-digit', minute: '2-digit', second: '2-digit', timeZone: 'Asia/Jakarta'
+            };
+            clockElement.textContent = now.toLocaleDateString('id-ID', options).replace(/\./g, ':');
+        }
+
+        function renderLogo() {
+            const uploadedLogo = localStorage.getItem('uploadedLogo');
+            
+            // Halaman Login
+            if (uploadedLogo) {
+                loginLogoImg.src = uploadedLogo;
+                loginLogoImg.classList.remove('hidden');
+                loginDefaultLogo.classList.add('hidden');
+            } else {
+                loginLogoImg.classList.add('hidden');
+                loginDefaultLogo.classList.remove('hidden');
+            }
+            
+            // Halaman Dashboard
+            if (uploadedLogo) {
+                dashboardLogoImg.src = uploadedLogo;
+                dashboardLogoImg.classList.remove('hidden');
+                dashboardDefaultLogo.classList.add('hidden');
+            } else {
+                dashboardLogoImg.classList.add('hidden');
+                dashboardDefaultLogo.classList.remove('hidden');
+            }
+        }
+
+        function populateUserTable() {
+            userTableBody.innerHTML = '';
+            const usersToDisplay = currentUser.isAdmin ? users : [currentUser];
+            
+            actionHeader.classList.toggle('hidden', !currentUser.isAdmin);
+
+            usersToDisplay.forEach(user => {
+                let downloadButtonHtml;
+                if (user.kartuUrl) {
+                    // **PERBAIKAN:** Menggunakan target="_blank" untuk membuka di tab baru, bukan `download`
+                    downloadButtonHtml = `<a href="${user.kartuUrl}" target="_blank" rel="noopener noreferrer" class="bg-blue-500 text-white font-semibold py-1 px-3 rounded-md hover:bg-blue-600 transition duration-300 text-xs">Buka Kartu</a>`;
+                } else {
+                    downloadButtonHtml = `<span class="text-xs text-gray-400">Belum Tersedia</span>`;
+                }
+                
+                let adminActionsHtml = '';
+                if (currentUser.isAdmin) {
+                    adminActionsHtml = `
+                        <td class="py-4 px-6 text-sm text-center flex justify-center gap-2">
+                            <button data-nik="${user.nik}" class="edit-btn bg-yellow-500 text-white font-semibold py-1 px-3 rounded-md hover:bg-yellow-600 transition duration-300 text-xs">Edit</button>
+                            <button data-nik="${user.nik}" class="delete-btn bg-red-500 text-white font-semibold py-1 px-3 rounded-md hover:bg-red-600 transition duration-300 text-xs">Hapus</button>
+                        </td>
+                    `;
+                }
+
+                const row = `
+                    <tr class="hover:bg-gray-50">
+                        <td class="py-4 px-6 text-sm text-gray-900">${user.nik}</td>
+                        <td class="py-4 px-6 text-sm text-gray-900 font-medium">${user.nama}</td>
+                        <td class="py-4 px-6 text-sm text-center">
+                            ${downloadButtonHtml}
+                        </td>
+                        ${adminActionsHtml}
+                    </tr>
+                `;
+                userTableBody.innerHTML += row;
+            });
+            
+            if (currentUser.isAdmin) {
+                document.querySelectorAll('.edit-btn').forEach(button => {
+                    button.addEventListener('click', (e) => {
+                        const nik = e.target.dataset.nik;
+                        const userToEdit = users.find(u => u.nik === nik);
+                        if (userToEdit) {
+                            openUserModal(userToEdit);
+                        }
+                    });
+                });
+                document.querySelectorAll('.delete-btn').forEach(button => {
+                    button.addEventListener('click', (e) => {
+                        const nik = e.target.dataset.nik;
+                        confirmDelete(nik);
+                    });
+                });
+            }
+        }
+        
+        function openUserModal(user = null) {
+            if (user) {
+                modalTitle.textContent = "Edit Peserta";
+                modalNik.value = user.nik;
+                modalNikOriginal.value = user.nik;
+                modalNik.disabled = true; // Jangan izinkan edit NIK
+                modalNama.value = user.nama;
+                modalKartuUrl.value = user.kartuUrl || '';
+            } else {
+                modalTitle.textContent = "Tambah Peserta Baru";
+                modalNik.value = '';
+                modalNikOriginal.value = '';
+                modalNik.disabled = false;
+                modalNama.value = '';
+                modalKartuUrl.value = '';
+            }
+            userModalWrapper.classList.remove('modal-hidden');
+        }
+
+        function closeUserModal() {
+            userModalWrapper.classList.add('modal-hidden');
+            userModalForm.reset();
+        }
+
+        function confirmDelete(nik) {
+            confirmDeleteButton.dataset.nik = nik;
+            confirmModalWrapper.classList.remove('modal-hidden');
+        }
+
+        function closeConfirmModal() {
+            confirmModalWrapper.classList.add('modal-hidden');
+        }
+        
+        function openUploadNikModal() {
+            uploadNikModalWrapper.classList.remove('modal-hidden');
+            uploadNikInput.value = '';
+        }
+
+        function closeUploadNikModal() {
+            uploadNikModalWrapper.classList.add('modal-hidden');
+            fileToUpload = null; // Clear the file after the modal is closed
+        }
+
+        // --- LOGIKA UTAMA & EVENT LISTENERS ---
+        loginForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            if (users.length === 0) {
+                showNotification('Data guru tidak ditemukan. Silakan hubungi admin.', true);
+                return;
+            }
+
+            const selectedNama = namaSelect.value;
+            const inputNik = document.getElementById('nik').value.trim();
+
+            const user = users.find(u => u.nama === selectedNama && u.nik === inputNik);
+
+            if (user) {
+                currentUser = user;
+                loginPage.classList.add('hidden');
+                dashboardPage.classList.remove('hidden');
+                
+                userNameSpan.textContent = user.nama;
+
+                // Memperbaiki logika untuk menampilkan/menyembunyikan panel admin
+                adminControls.classList.toggle('hidden', !user.isAdmin);
+                
+                setInterval(updateClock, 1000);
+                updateClock();
+                populateUserTable();
+
+                errorMessage.classList.add('hidden');
+            } else {
+                errorMessage.classList.remove('hidden');
+            }
+        });
+
+        logoutButton.addEventListener('click', () => {
+            currentUser = null;
+            dashboardPage.classList.add('hidden');
+            loginPage.classList.remove('hidden');
+            loginForm.reset();
+            namaSelect.selectedIndex = 0;
+        });
+        
+        // Event listener untuk tombol unggah kartu login
+        uploadButton.addEventListener('click', () => {
+            fileUploadInput.click();
+        });
+
+        fileUploadInput.addEventListener('change', (event) => {
+            fileToUpload = event.target.files[0];
+            if (!fileToUpload) {
+                return;
+            }
+            openUploadNikModal();
+            event.target.value = '';
+        });
+        
+        // Event listener untuk form unggah kartu login
+        uploadNikForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const targetNik = uploadNikInput.value.trim();
+
+            if (!targetNik) {
+                showNotification("Unggah dibatalkan. NIK tidak boleh kosong.", true);
+                return;
+            }
+
+            const targetUser = users.find(u => u.nik === targetNik);
+
+            if (targetUser) {
+                targetUser.kartuUrl = URL.createObjectURL(fileToUpload);
+                showNotification(`File kartu login untuk ${targetUser.nama} berhasil ditautkan.`);
+                populateUserTable();
+                closeUploadNikModal();
+            } else {
+                showNotification("Peserta dengan NIK tersebut tidak ditemukan.", true);
+            }
+        });
+
+        uploadNikCancelButton.addEventListener('click', closeUploadNikModal);
+
+        // Event listener untuk tombol 'Tambah Peserta'
+        addUserButton.addEventListener('click', () => openUserModal());
+
+        // Event listener untuk tombol 'Simpan' di modal
+        userModalForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const newNik = modalNik.value.trim();
+            const newNama = modalNama.value.trim();
+            const newKartuUrl = modalKartuUrl.value.trim();
+            const originalNik = modalNikOriginal.value.trim();
+
+            if (originalNik) { // Mode Edit
+                const userIndex = users.findIndex(u => u.nik === originalNik);
+                if (userIndex !== -1) {
+                    users[userIndex].nama = newNama;
+                    users[userIndex].kartuUrl = newKartuUrl;
+                    showNotification("Data peserta berhasil diperbarui.");
+                }
+            } else { // Mode Tambah
+                if (users.some(u => u.nik === newNik)) {
+                    showNotification("NIK sudah ada. Harap gunakan NIK yang unik.", true);
+                    return;
+                }
+                const newUserData = {
+                    nama: newNama,
+                    nik: newNik,
+                    isAdmin: false,
+                    kartuUrl: newKartuUrl
+                };
+                users.push(newUserData);
+                showNotification("Peserta baru berhasil ditambahkan.");
+            }
+            populateLoginDropdown();
+            populateUserTable();
+            closeUserModal();
+        });
+        
+        modalCancelButton.addEventListener('click', closeUserModal);
+
+        // Event listener untuk tombol hapus di modal konfirmasi
+        confirmDeleteButton.addEventListener('click', () => {
+            const nikToDelete = confirmDeleteButton.dataset.nik;
+            users = users.filter(u => u.nik !== nikToDelete);
+            populateUserTable();
+            populateLoginDropdown();
+            closeConfirmModal();
+            showNotification("Peserta berhasil dihapus.");
+        });
+
+        confirmCancelButton.addEventListener('click', closeConfirmModal);
+
+        // --- FUNGSI BARU UNTUK LOGO ---
+        uploadLogoBtn.addEventListener('click', () => {
+            logoUploadInput.click();
+        });
+
+        logoUploadInput.addEventListener('change', (event) => {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                localStorage.setItem('uploadedLogo', e.target.result);
+                renderLogo();
+                showNotification("Logo berhasil diunggah dan disimpan.");
+            };
+            reader.onerror = function() {
+                showNotification("Gagal membaca file gambar.", true);
+            };
+            reader.readAsDataURL(file);
+        });
+
+        // Inisialisasi halaman
+        document.addEventListener('DOMContentLoaded', () => {
+            populateLoginDropdown();
+            renderLogo();
+        });
+    </script>
+
+</body>
+</html>
